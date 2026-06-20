@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
+import { useLanguage } from '../context/LanguageContext';
 import api from '../lib/api';
 import {
   FileText,
@@ -20,6 +21,7 @@ import toast from 'react-hot-toast';
 
 export default function Dashboard() {
   const { user } = useUser();
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
   const [stats, setStats] = useState({ reportsCount: 0, doctorsCount: 0 });
   const [reports, setReports] = useState([]);
@@ -62,7 +64,7 @@ export default function Dashboard() {
     if (!isoString) return 'N/A';
     try {
       const date = new Date(isoString);
-      return date.toLocaleDateString('en-US', {
+      return date.toLocaleDateString(language === 'en' ? 'en-US' : language, {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
@@ -82,7 +84,7 @@ export default function Dashboard() {
     if (!aiSummary || aiSummary.includes('Processing…')) {
       return (
         <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-          Analyzing...
+          {t('processing')}
         </span>
       );
     }
@@ -91,7 +93,7 @@ export default function Dashboard() {
     }
     return (
       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-        Ready
+        {t('ready')}
       </span>
     );
   };
@@ -128,7 +130,7 @@ export default function Dashboard() {
             </div>
             <div>
               <h3 className="font-bold text-red-200 text-sm md:text-base">
-                Critical Health Alert Detected
+                {t('activeAlerts')}
               </h3>
               <p className="text-red-400/80 text-xs md:text-sm mt-0.5">
                 Emergency values found in report:{' '}
@@ -143,7 +145,7 @@ export default function Dashboard() {
             onClick={() => navigate(`/dashboard/reports/${emergencyReport.id}`)}
             className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-xs font-bold rounded-lg transition-all flex items-center space-x-1.5 shadow-[0_0_15px_rgba(239,68,68,0.2)]"
           >
-            <span>View Analysis</span>
+            <span>{t('view')}</span>
             <ArrowRight size={14} />
           </button>
         </div>
@@ -155,7 +157,7 @@ export default function Dashboard() {
         <div className="premium-card p-6 flex flex-col justify-between relative overflow-hidden group hover:border-teal/30 transition-all duration-300">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#8A9BC4]">
-              Total Reports
+              {t('totalReports')}
             </span>
             <div className="p-2.5 bg-teal/10 rounded-full text-teal">
               <FileText size={20} />
@@ -165,7 +167,7 @@ export default function Dashboard() {
             <h4 className="text-3xl font-display font-extrabold text-gradient">
               {stats.reportsCount}
             </h4>
-            <p className="text-xs text-[#5A6A8E] mt-1">Uploaded medical records</p>
+            <p className="text-xs text-[#5A6A8E] mt-1">{t('uploadedMedicalRecords')}</p>
           </div>
           {/* Subtle static bottom SVG sparkline */}
           <div className="absolute bottom-0 left-0 right-0 h-8 opacity-20 pointer-events-none">
@@ -179,7 +181,7 @@ export default function Dashboard() {
         <div className="premium-card p-6 flex flex-col justify-between relative overflow-hidden group hover:border-[#4F8EF7]/30 transition-all duration-300">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#8A9BC4]">
-              Consultations Sent
+              {t('consultationsSent')}
             </span>
             <div className="p-2.5 bg-[#4F8EF7]/10 rounded-full text-[#4F8EF7]">
               <UserCheck size={20} />
@@ -189,7 +191,7 @@ export default function Dashboard() {
             <h4 className="text-3xl font-display font-extrabold text-gradient">
               {stats.doctorsCount}
             </h4>
-            <p className="text-xs text-[#5A6A8E] mt-1">Doctor connections requested</p>
+            <p className="text-xs text-[#5A6A8E] mt-1">{t('doctorConnectionsRequested')}</p>
           </div>
           {/* Sparkline for Card 2 */}
           <div className="absolute bottom-0 left-0 right-0 h-8 opacity-20 pointer-events-none">
@@ -203,7 +205,7 @@ export default function Dashboard() {
         <div className="premium-card p-6 flex flex-col justify-between relative overflow-hidden group hover:border-[#FFD166]/30 transition-all duration-300">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#8A9BC4]">
-              Member Since
+              {t('memberSince')}
             </span>
             <div className="p-2.5 bg-[#FFD166]/10 rounded-full text-[#FFD166]">
               <Calendar size={20} />
@@ -213,7 +215,7 @@ export default function Dashboard() {
             <h4 className="text-xl font-display font-extrabold text-[#EEF2FF] truncate">
               {formatDate(user?.created_at)}
             </h4>
-            <p className="text-xs text-[#5A6A8E] mt-2">vAIdyam account active</p>
+            <p className="text-xs text-[#5A6A8E] mt-2">{t('accountActive')}</p>
           </div>
         </div>
       </div>
@@ -224,14 +226,14 @@ export default function Dashboard() {
         <div className="lg:col-span-3 premium-card p-6 flex flex-col min-h-[380px]">
           <div className="flex items-center justify-between mb-6">
             <h3 className="font-display font-bold text-lg text-[#EEF2FF]">
-              Recent Health Reports
+              {t('recentReports')}
             </h3>
             {reports.length > 0 && (
               <button
                 onClick={() => navigate('/dashboard/reports')}
                 className="text-xs text-teal hover:underline flex items-center space-x-1"
               >
-                <span>View All</span>
+                <span>{t('viewAll')}</span>
                 <ArrowRight size={12} />
               </button>
             )}
@@ -242,16 +244,16 @@ export default function Dashboard() {
               <div className="p-4 bg-teal/5 rounded-full text-teal/40 mb-4">
                 <FileUp size={36} />
               </div>
-              <h4 className="font-semibold text-sm text-[#EEF2FF]">No health reports uploaded</h4>
+              <h4 className="font-semibold text-sm text-[#EEF2FF]">{t('noReports')}</h4>
               <p className="text-xs text-[#8A9BC4] mt-1 max-w-xs mb-6">
-                Upload blood panels, prescriptions, or clinical notes for diagnostic OCR indexing.
+                {t('noReportsDesc')}
               </p>
               <button
                 onClick={() => navigate('/dashboard/reports')}
                 className="teal-btn text-xs py-2.5 px-6 flex items-center space-x-2"
               >
                 <PlusCircle size={14} />
-                <span>Upload First Report</span>
+                <span>{t('uploadFirstReport')}</span>
               </button>
             </div>
           ) : (
@@ -283,7 +285,7 @@ export default function Dashboard() {
                         onClick={() => navigate(`/dashboard/reports/${report.id}`)}
                         className="px-3 py-1.5 bg-[#ffffff03] hover:bg-teal hover:text-black border border-[#ffffff07] hover:border-teal rounded-lg text-xs font-semibold text-[#EEF2FF] transition-all"
                       >
-                        View
+                        {t('view')}
                       </button>
                     </div>
                   </div>
@@ -296,7 +298,7 @@ export default function Dashboard() {
         {/* Right Column: Quick Actions (40%) */}
         <div className="lg:col-span-2 premium-card p-6 flex flex-col justify-between">
           <h3 className="font-display font-bold text-lg text-[#EEF2FF] mb-6">
-            Quick Actions
+            {t('quickActions')}
           </h3>
 
           <div className="grid grid-cols-2 gap-4 flex-grow">
@@ -308,8 +310,8 @@ export default function Dashboard() {
               <div className="p-3 bg-teal/10 rounded-xl text-teal group-hover:scale-110 transition-transform">
                 <Stethoscope size={24} />
               </div>
-              <span className="mt-3 text-xs font-bold text-[#EEF2FF]">Analyze Symptoms</span>
-              <span className="text-[10px] text-[#8A9BC4] mt-1">Multi-lingual voice bot</span>
+              <span className="mt-3 text-xs font-bold text-[#EEF2FF]">{t('checkSymptoms')}</span>
+              <span className="text-[10px] text-[#8A9BC4] mt-1">{t('checkSymptomsDesc')}</span>
             </button>
 
             {/* Action 2 */}
@@ -320,8 +322,8 @@ export default function Dashboard() {
               <div className="p-3 bg-teal/10 rounded-xl text-teal group-hover:scale-110 transition-transform">
                 <FileUp size={24} />
               </div>
-              <span className="mt-3 text-xs font-bold text-[#EEF2FF]">Upload Report</span>
-              <span className="text-[10px] text-[#8A9BC4] mt-1">Scan clinical PDFs</span>
+              <span className="mt-3 text-xs font-bold text-[#EEF2FF]">{t('uploadLabReport')}</span>
+              <span className="text-[10px] text-[#8A9BC4] mt-1">{t('uploadLabReportDesc')}</span>
             </button>
 
             {/* Action 3 */}
@@ -332,8 +334,8 @@ export default function Dashboard() {
               <div className="p-3 bg-[#4F8EF7]/10 rounded-xl text-[#4F8EF7] group-hover:scale-110 transition-transform">
                 <UserCheck size={24} />
               </div>
-              <span className="mt-3 text-xs font-bold text-[#EEF2FF]">Find Doctors</span>
-              <span className="text-[10px] text-[#8A9BC4] mt-1">Search nearby clinics</span>
+              <span className="mt-3 text-xs font-bold text-[#EEF2FF]">{t('searchSpecialists')}</span>
+              <span className="text-[10px] text-[#8A9BC4] mt-1">{t('searchSpecialistsDesc')}</span>
             </button>
 
             {/* Action 4 */}
@@ -344,8 +346,8 @@ export default function Dashboard() {
               <div className="p-3 bg-[#FFD166]/10 rounded-xl text-[#FFD166] group-hover:scale-110 transition-transform">
                 <Bell size={24} />
               </div>
-              <span className="mt-3 text-xs font-bold text-[#EEF2FF]">My Requests</span>
-              <span className="text-[10px] text-[#8A9BC4] mt-1">Check request queue</span>
+              <span className="mt-3 text-xs font-bold text-[#EEF2FF]">{t('myRequestsBtn')}</span>
+              <span className="text-[10px] text-[#8A9BC4] mt-1">{t('myRequestsDesc')}</span>
             </button>
           </div>
         </div>

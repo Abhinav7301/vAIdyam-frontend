@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
+import { useLanguage } from '../context/LanguageContext';
 import api from '../lib/api';
 import {
   Search,
@@ -102,6 +103,7 @@ function getDistance(lat1, lon1, lat2, lon2) {
 
 export default function FindDoctors() {
   const { user } = useUser();
+  const { t } = useLanguage();
   const [searchParams] = useSearchParams();
   const specParam = searchParams.get('specialization');
 
@@ -316,11 +318,11 @@ export default function FindDoctors() {
             <select
               value={selectedSpecialist}
               onChange={(e) => setSelectedSpecialist(e.target.value)}
-              className="w-full bg-navy-elevated/80 border border-[#ffffff05] rounded-lg px-3 py-2.5 text-sm text-[#EEF2FF] focus:outline-none focus:border-teal transition-all"
+              className="w-full bg-navy-elevated border border-[#ffffff05] rounded-lg px-3 py-2.5 text-sm text-[#EEF2FF] focus:outline-none focus:border-teal transition-all"
             >
-              <option value="">All Specializations</option>
+              <option value="" className="bg-navy-surface text-[#EEF2FF]">{t('allSpecializations')}</option>
               {specialistsTypes.map((type, idx) => (
-                <option key={idx} value={type}>
+                <option key={idx} value={type} className="bg-navy-surface text-[#EEF2FF]">
                   {type}
                 </option>
               ))}
@@ -331,10 +333,10 @@ export default function FindDoctors() {
           <div>
             <input
               type="text"
-              placeholder="Filter by city..."
+              placeholder={t('filterByCity')}
               value={cityInput}
               onChange={(e) => setCityInput(e.target.value)}
-              className="w-full bg-navy-elevated/80 border border-[#ffffff05] rounded-lg px-3 py-2.5 text-sm text-[#EEF2FF] placeholder-[#5A6A8E] focus:outline-none focus:border-teal transition-all"
+              className="w-full bg-navy-elevated border border-[#ffffff05] rounded-lg px-3 py-2.5 text-sm text-[#EEF2FF] placeholder-[#5A6A8E] focus:outline-none focus:border-teal transition-all"
             />
           </div>
 
@@ -342,10 +344,10 @@ export default function FindDoctors() {
           <div>
             <input
               type="text"
-              placeholder="Filter by state..."
+              placeholder={t('filterByState')}
               value={stateInput}
               onChange={(e) => setStateInput(e.target.value)}
-              className="w-full bg-navy-elevated/80 border border-[#ffffff05] rounded-lg px-3 py-2.5 text-sm text-[#EEF2FF] placeholder-[#5A6A8E] focus:outline-none focus:border-teal transition-all"
+              className="w-full bg-navy-elevated border border-[#ffffff05] rounded-lg px-3 py-2.5 text-sm text-[#EEF2FF] placeholder-[#5A6A8E] focus:outline-none focus:border-teal transition-all"
             />
           </div>
 
@@ -355,7 +357,7 @@ export default function FindDoctors() {
             className="w-full bg-teal hover:bg-teal-dim text-black font-semibold text-sm rounded-lg py-2.5 shadow-[0_0_10px_var(--teal-glow)] transition-all flex items-center justify-center space-x-2"
           >
             <Search size={16} />
-            <span>Search Doctors</span>
+            <span>{t('searchDoctorsBtn')}</span>
           </button>
         </form>
       </div>
@@ -385,7 +387,7 @@ export default function FindDoctors() {
             }`}
           >
             <MapPin size={14} className={locLoading ? "animate-bounce" : ""} />
-            <span>{locLoading ? 'Detecting Location...' : userCoords ? 'Location Allowed ✓' : 'Use Live Location'}</span>
+            <span>{locLoading ? t('detectingLocation') : userCoords ? t('locationAllowed') : t('useLiveLocation')}</span>
           </button>
           {userCoords && (
             <span className="text-[10px] text-teal/70 font-mono">
@@ -395,16 +397,16 @@ export default function FindDoctors() {
         </div>
 
         <div className="flex items-center space-x-2 w-full sm:w-auto justify-end">
-          <span className="text-xs text-[#8A9BC4] whitespace-nowrap">Sort & Recommend:</span>
+          <span className="text-xs text-[#8A9BC4] whitespace-nowrap">{t('sortAndRecommend')}</span>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="bg-navy-elevated/85 border border-[#ffffff05] rounded-lg px-3 py-2 text-xs text-[#EEF2FF] focus:outline-none focus:border-teal transition-all cursor-pointer"
+            className="bg-navy-elevated border border-[#ffffff05] rounded-lg px-3 py-2 text-xs text-[#EEF2FF] focus:outline-none focus:border-teal transition-all cursor-pointer"
           >
-            <option value="default">Default (Name)</option>
-            <option value="experience">Experience (Highest First)</option>
-            <option value="distance" disabled={!userCoords}>Distance (Nearest First)</option>
-            <option value="recommend">Smart Recommendation ⭐</option>
+            <option value="default" className="bg-navy-surface text-[#EEF2FF]">{t('defaultName')}</option>
+            <option value="experience" className="bg-navy-surface text-[#EEF2FF]">{t('experience')}</option>
+            <option value="distance" disabled={!userCoords} className="bg-navy-surface text-[#EEF2FF]">{t('distanceNearest')}</option>
+            <option value="recommend" className="bg-navy-surface text-[#EEF2FF]">{t('smartRecommend')}</option>
           </select>
         </div>
       </div>
@@ -419,9 +421,9 @@ export default function FindDoctors() {
       ) : processedDoctors.length === 0 ? (
         <div className="premium-card p-12 text-center flex flex-col items-center justify-center min-h-[260px]">
           <Building className="h-10 w-10 text-[#5A6A8E] mb-3" />
-          <h4 className="font-semibold text-[#EEF2FF]">No doctors found</h4>
+          <h4 className="font-semibold text-[#EEF2FF]">{t('noDoctorsFound')}</h4>
           <p className="text-xs text-[#8A9BC4] mt-1">
-            No active specialists match these search filters. Try refining your criteria.
+            {t('noDoctorsFoundDesc')}
           </p>
         </div>
       ) : (
@@ -450,7 +452,7 @@ export default function FindDoctors() {
                           </h4>
                           {isBestRecommend && (
                             <span className="bg-teal text-black text-[9px] font-extrabold px-1.5 py-0.5 rounded-full shadow-[0_0_8px_rgba(0,201,167,0.4)] whitespace-nowrap">
-                              ⭐ Top Match
+                              {t('topMatch')}
                             </span>
                           )}
                         </div>
@@ -480,13 +482,13 @@ export default function FindDoctors() {
                     {doctor.experience_years && (
                       <div className="flex items-center space-x-2">
                         <GraduationCap size={14} className="text-[#5A6A8E]" />
-                        <span>{doctor.experience_years} Years Experience</span>
+                        <span>{doctor.experience_years} {t('yearsExperience')}</span>
                       </div>
                     )}
                     {doctor.distance !== null && (
                       <div className="flex items-center space-x-2 text-teal font-semibold">
                         <MapPin size={14} className="text-teal" />
-                        <span>{doctor.distance.toFixed(1)} km away</span>
+                        <span>{doctor.distance.toFixed(1)} {t('kmAway')}</span>
                       </div>
                     )}
                     {doctor.phone && !isExpanded && (
@@ -514,7 +516,7 @@ export default function FindDoctors() {
                       )}
                       <div className="flex items-center space-x-2">
                         <Calendar size={14} className="text-teal/70" />
-                        <span>Available for digital sharing</span>
+                        <span>{t('availableDigitalSharing')}</span>
                       </div>
                     </div>
                   )}
@@ -526,7 +528,7 @@ export default function FindDoctors() {
                     onClick={() => toggleCardExpansion(doctor.id)}
                     className="flex-1 py-2 bg-navy-elevated hover:bg-navy-elevated/80 text-[#8A9BC4] hover:text-[#EEF2FF] rounded-lg text-xs font-semibold transition-all flex items-center justify-center space-x-1"
                   >
-                    <span>{isExpanded ? 'Hide Details' : 'View Profile'}</span>
+                    <span>{isExpanded ? t('hideDetails') : t('viewProfile')}</span>
                     {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                   </button>
 
@@ -538,12 +540,12 @@ export default function FindDoctors() {
                     {requestSendingId === doctor.id ? (
                       <>
                         <span className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-black border-t-transparent"></span>
-                        <span>Sending...</span>
+                        <span>{t('sending')}</span>
                       </>
                     ) : (
                       <>
                         <Send size={12} />
-                        <span>Send Request</span>
+                        <span>{t('sendRequest')}</span>
                       </>
                     )}
                   </button>

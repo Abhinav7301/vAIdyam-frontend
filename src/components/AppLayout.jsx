@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
 import {
@@ -14,47 +14,88 @@ import {
   Menu,
   Sun,
   Moon,
+  HelpCircle,
 } from 'lucide-react';
 import DoctorAvatar from './DoctorAvatar';
 import logoImg from '../assets/logo.jpg';
+import UserGuideModal from './UserGuideModal';
+import UserTour from './UserTour';
+import { useLanguage } from '../context/LanguageContext';
+import LanguageSelector from './LanguageSelector';
 
 const navItems = [
-  { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { path: '/dashboard/symptoms', icon: Stethoscope, label: 'Symptom Analyzer' },
-  { path: '/dashboard/reports', icon: FileText, label: 'Report Analysis' },
-  { path: '/dashboard/doctors', icon: UserCheck, label: 'Find Doctors' },
-  { path: '/dashboard/requests', icon: Bell, label: 'My Requests' },
-  { path: '/dashboard/settings', icon: Settings, label: 'Settings' },
-];
-
-const languages = [
-  { code: 'en', label: 'EN', native: 'English' },
-  { code: 'te', label: 'TE', native: 'తెలుగు' },
-  { code: 'hi', label: 'HI', native: 'हिंदी' },
-  { code: 'ta', label: 'TA', native: 'தமிழ்' },
-  { code: 'kn', label: 'KN', native: 'ಕನ್ನಡ' },
-  { code: 'ml', label: 'ML', native: 'മലയാളം' },
+  { path: '/dashboard', icon: LayoutDashboard, labelKey: 'dashboard' },
+  { path: '/dashboard/symptoms', icon: Stethoscope, labelKey: 'symptomAnalyzer' },
+  { path: '/dashboard/reports', icon: FileText, labelKey: 'reportAnalysis' },
+  { path: '/dashboard/doctors', icon: UserCheck, labelKey: 'findDoctors' },
+  { path: '/dashboard/requests', icon: Bell, labelKey: 'myRequests' },
+  { path: '/dashboard/settings', icon: Settings, labelKey: 'settings' },
+  { path: '/dashboard/help', icon: HelpCircle, labelKey: 'helpCenter' },
 ];
 
 export default function AppLayout() {
-  const { user, language, setLanguage, logout, theme, toggleTheme } = useUser();
+  const { user, logout, theme, toggleTheme } = useUser();
+  const { language, t } = useLanguage();
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
+  const [showGuide, setShowGuide] = useState(false);
+  const [showTour, setShowTour] = useState(false);
+
+  useEffect(() => {
+    if (user?.id) {
+      const agreed = localStorage.getItem(`vaidyam_guide_agreed_${user.id}`) === 'true';
+      setShowGuide(!agreed);
+
+      const tourCompleted = localStorage.getItem(`vaidyam_tour_completed_${user.id}`) === 'true';
+      const isNewUser = localStorage.getItem(`vaidyam_is_new_user_${user.id}`) === 'true';
+      if (agreed && isNewUser && !tourCompleted) {
+        setShowTour(true);
+      }
+    }
+  }, [user?.id]);
+
   const getPageTitle = () => {
     const currentPath = location.pathname;
-    if (currentPath === '/dashboard') return 'Dashboard';
-    if (currentPath === '/dashboard/symptoms') return 'Symptom Analyzer';
-    if (currentPath === '/dashboard/reports') return 'Report Intelligence';
-    if (currentPath === '/dashboard/doctors') return 'Find Specialists';
-    if (currentPath === '/dashboard/requests') return 'My Consultation Requests';
-    if (currentPath === '/dashboard/settings') return 'Settings';
+    if (currentPath === '/dashboard') return t('dashboard');
+    if (currentPath === '/dashboard/symptoms') return t('symptomAnalyzer');
+    if (currentPath === '/dashboard/reports') return t('reportAnalysis');
+    if (currentPath === '/dashboard/doctors') return t('findDoctors');
+    if (currentPath === '/dashboard/requests') return t('myRequests');
+    if (currentPath === '/dashboard/settings') return t('settings');
+    if (currentPath === '/dashboard/help') return t('helpCenter');
     return 'vAIdyam';
   };
 
   return (
     <div className="min-h-screen bg-navy text-[#EEF2FF] flex flex-col md:flex-row">
+      {showGuide && (
+        <UserGuideModal
+          onAgree={() => {
+            if (user?.id) {
+              localStorage.setItem(`vaidyam_guide_agreed_${user.id}`, 'true');
+              setShowGuide(false);
+              const isNewUser = localStorage.getItem(`vaidyam_is_new_user_${user.id}`) === 'true';
+              const tourCompleted = localStorage.getItem(`vaidyam_tour_completed_${user.id}`) === 'true';
+              if (isNewUser && !tourCompleted) {
+                setShowTour(true);
+              }
+            }
+          }}
+        />
+      )}
+      {showTour && (
+        <UserTour
+          onComplete={() => {
+            if (user?.id) {
+              localStorage.setItem(`vaidyam_tour_completed_${user.id}`, 'true');
+              localStorage.removeItem(`vaidyam_is_new_user_${user.id}`);
+              setShowTour(false);
+            }
+          }}
+        />
+      )}
       {/* ─── SIDEBAR (Desktop) ─── */}
       <aside
         className={`hidden md:flex flex-col bg-navy-surface border-r border-[#ffffff07] transition-all duration-300 ${
@@ -64,13 +105,15 @@ export default function AppLayout() {
         {/* Logo Section */}
         <div className="h-20 flex items-center justify-between px-4 border-b border-[#ffffff07]">
           <div className="flex items-center overflow-hidden">
-            <img 
-              src={logoImg} 
-              alt="vAIdyam Logo" 
-              className={`object-contain shadow-[0_0_15px_var(--teal-glow)] transition-all ${
-                collapsed ? 'h-8 w-8' : 'h-14 w-auto max-w-[150px]'
-              }`} 
-            />
+            <div className="bg-white p-1 rounded-lg border border-white/10 shadow-sm flex items-center justify-center">
+              <img 
+                src={logoImg} 
+                alt="vAIdyam Logo" 
+                className={`object-contain transition-all ${
+                  collapsed ? 'h-6 w-6' : 'h-9 w-auto max-w-[130px]'
+                }`} 
+              />
+            </div>
           </div>
           <button
             onClick={() => setCollapsed(!collapsed)}
@@ -89,6 +132,7 @@ export default function AppLayout() {
               <Link
                 key={item.path}
                 to={item.path}
+                data-tour={item.labelKey}
                 className={`flex items-center space-x-3 px-4 py-3 text-sm font-medium transition-all relative ${
                   isActive
                     ? 'text-teal bg-[#00C9A7]/10 border-l-[3px] border-teal shadow-[inset_3px_0_10px_rgba(0,201,167,0.05)]'
@@ -96,7 +140,7 @@ export default function AppLayout() {
                 }`}
               >
                 <Icon size={20} className={isActive ? 'text-teal' : 'text-[#8A9BC4]'} />
-                {!collapsed && <span>{item.label}</span>}
+                {!collapsed && <span>{t(item.labelKey)}</span>}
               </Link>
             );
           })}
@@ -126,7 +170,7 @@ export default function AppLayout() {
             className="w-full flex items-center space-x-3 text-[#FF5C5C] hover:text-red-400 hover:bg-red-500/10 py-2 px-3 rounded-lg transition-colors text-sm font-medium"
           >
             <LogOut size={18} />
-            {!collapsed && <span>Sign Out</span>}
+            {!collapsed && <span>{t('signOut')}</span>}
           </button>
         </div>
       </aside>
@@ -140,38 +184,8 @@ export default function AppLayout() {
           </h1>
 
           <div className="flex items-center space-x-4">
-            {/* Language Selector Pills */}
-            <div className="hidden lg:flex items-center bg-navy-elevated p-1 rounded-lg border border-[#ffffff07] space-x-0.5">
-              {languages.map((lang) => (
-                <button
-                  key={lang.code}
-                  onClick={() => setLanguage(lang.code)}
-                  className={`px-2.5 py-1 text-xs font-bold rounded transition-all ${
-                    language === lang.code
-                      ? 'bg-teal text-black shadow-[0_0_8px_var(--teal-glow)]'
-                      : 'text-[#8A9BC4] hover:text-[#EEF2FF] hover:bg-[#ffffff03]'
-                  }`}
-                  title={lang.native}
-                >
-                  {lang.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Quick Language Select Dropdown (Mobile/Tablet) */}
-            <div className="lg:hidden">
-              <select
-                value={language}
-                onChange={(e) => setLanguage(e.target.value)}
-                className="bg-navy-elevated text-xs font-semibold text-teal border border-teal/20 rounded px-2 py-1 outline-none"
-              >
-                {languages.map((lang) => (
-                  <option key={lang.code} value={lang.code}>
-                    {lang.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {/* Language Selector Dropdown */}
+            <LanguageSelector />
 
             {/* Theme Switcher Button */}
             <button
@@ -219,7 +233,7 @@ export default function AppLayout() {
             >
               <Icon size={20} />
               <span className="text-[9px] mt-0.5 font-medium truncate max-w-full">
-                {item.label.split(' ')[0]}
+                {t(item.labelKey).split(' ')[0]}
               </span>
             </Link>
           );
@@ -232,7 +246,7 @@ export default function AppLayout() {
           }`}
         >
           <Settings size={20} />
-          <span className="text-[9px] mt-0.5 font-medium">Settings</span>
+          <span className="text-[9px] mt-0.5 font-medium">{t('settings')}</span>
         </Link>
       </nav>
     </div>

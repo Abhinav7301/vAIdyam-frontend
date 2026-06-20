@@ -103,6 +103,7 @@ export default function Auth() {
           });
           userProfile = createRes.data;
           userId = createRes.data.id;
+          localStorage.setItem(`vaidyam_is_new_user_${userId}`, 'true');
           toast.success('New profile created in database (Demo Mode)');
         }
       }
@@ -174,6 +175,7 @@ export default function Auth() {
           });
           userProfile = createRes.data;
           userId = createRes.data.id;
+          localStorage.setItem(`vaidyam_is_new_user_${userId}`, 'true');
           toast.success('Account created directly in database (Demo Mode)');
         } catch (err) {
           if (err.response?.status === 409) {
@@ -185,6 +187,11 @@ export default function Auth() {
           }
           throw err;
         }
+      }
+
+      // If Supabase path succeeded
+      if (userId && !localStorage.getItem(`vaidyam_is_new_user_${userId}`)) {
+        localStorage.setItem(`vaidyam_is_new_user_${userId}`, 'true');
       }
 
       setUser({
@@ -237,7 +244,9 @@ export default function Auth() {
 
         {/* Top Header Logo */}
         <div className="z-10 flex items-start">
-          <img src={logoImg} alt="vAIdyam Logo" className="h-28 w-auto object-contain shadow-[0_0_35px_var(--teal-glow)]" />
+          <div className="bg-white p-3.5 rounded-2xl border border-white/20 shadow-[0_8px_30px_rgba(0,0,0,0.15)] flex items-center justify-center">
+            <img src={logoImg} alt="vAIdyam Logo" className="h-16 w-auto object-contain" />
+          </div>
         </div>
 
         {/* Center Tagline and Description */}

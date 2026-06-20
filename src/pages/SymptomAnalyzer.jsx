@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
+import { useLanguage } from '../context/LanguageContext';
 import api from '../lib/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -35,10 +36,11 @@ const languagesList = [
 
 export default function SymptomAnalyzer() {
   const { language: userLang } = useUser();
+  const { language: currentLang, t } = useLanguage();
   const navigate = useNavigate();
   const [inputMode, setInputMode] = useState('text'); // 'text' | 'voice'
   const [symptoms, setSymptoms] = useState('');
-  const [selectedLang, setSelectedLang] = useState(userLang || 'en');
+  const [selectedLang, setSelectedLang] = useState(currentLang || 'en');
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState(null);
 
@@ -56,10 +58,10 @@ export default function SymptomAnalyzer() {
   }, [symptoms]);
 
   useEffect(() => {
-    if (userLang) {
-      setSelectedLang(userLang);
+    if (currentLang) {
+      setSelectedLang(currentLang);
     }
-  }, [userLang]);
+  }, [currentLang]);
 
   // Clean up timer on unmount
   useEffect(() => {
@@ -183,10 +185,10 @@ export default function SymptomAnalyzer() {
       {/* ─── HERO HEADER ─── */}
       <div className="text-center py-4">
         <h2 className="text-3xl md:text-4xl font-display font-extrabold text-gradient">
-          What are you feeling?
+          {t('whatAreYouFeeling')}
         </h2>
         <p className="text-[#8A9BC4] text-sm md:text-base mt-2 max-w-lg mx-auto leading-relaxed">
-          Describe your symptoms in your preferred language, and vAIdyam will immediately guide you to the right medical specialist.
+          {t('symptomSub')}
         </p>
       </div>
 
@@ -202,7 +204,7 @@ export default function SymptomAnalyzer() {
             }`}
           >
             <PenTool size={14} />
-            <span>Text Input</span>
+            <span>{t('textInput')}</span>
           </button>
           <button
             onClick={() => handleModeChange('voice')}
@@ -213,7 +215,7 @@ export default function SymptomAnalyzer() {
             }`}
           >
             <Mic size={14} />
-            <span>Voice Input</span>
+            <span>{t('voiceInput')}</span>
           </button>
         </div>
       </div>
@@ -229,14 +231,14 @@ export default function SymptomAnalyzer() {
             <textarea
               value={symptoms}
               onChange={(e) => setSymptoms(e.target.value)}
-              placeholder="Describe what you are feeling... e.g. I have a sharp pain in my upper abdomen, bloating, and nausea since last night."
+              placeholder={t('symptomPlaceholder')}
               className="w-full min-h-[140px] bg-navy-elevated/40 border border-[#ffffff07] rounded-xl p-4 text-[#EEF2FF] placeholder-[#5A6A8E] text-base focus:outline-none focus:border-teal transition-all resize-none"
             ></textarea>
 
             {/* Language Chips */}
             <div className="space-y-2">
               <span className="block text-xs font-semibold text-[#8A9BC4] uppercase tracking-wider">
-                Language
+                {t('preferredLanguage')}
               </span>
               <div className="flex flex-wrap gap-2">
                 {languagesList.map((lang) => (
@@ -263,11 +265,11 @@ export default function SymptomAnalyzer() {
               {analyzing ? (
                 <>
                   <span className="animate-spin rounded-full h-4 w-4 border-2 border-black border-t-transparent"></span>
-                  <span>Analyzing Symptoms...</span>
+                  <span>{t('processing')}</span>
                 </>
               ) : (
                 <>
-                  <span>Analyze Symptoms</span>
+                  <span>{t('analyzeSymptomsBtn')}</span>
                   <ArrowRight size={16} />
                 </>
               )}
@@ -297,10 +299,26 @@ export default function SymptomAnalyzer() {
               </button>
             </div>
 
+            {/* Premium dynamic audio waveform visualization */}
+            {isRecording && (
+              <div className="flex items-end justify-center gap-1 h-10 my-1 w-48">
+                {[...Array(16)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="w-1 bg-teal rounded-full animate-waveform shadow-[0_0_8px_rgba(0,201,167,0.4)]"
+                    style={{
+                      animationDelay: `${i * 0.07}s`,
+                      height: '100%'
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+
             <div className="text-center space-y-1">
-              <p className="text-sm font-semibold text-[#EEF2FF]">{voiceStatus}</p>
+              <p className="text-sm font-semibold text-[#EEF2FF]">{voiceStatus === 'Tap to speak' ? 'Tap to speak' : (voiceStatus === 'Listening...' ? t('listening') : voiceStatus)}</p>
               <p className="text-xs text-[#8A9BC4]">
-                Language: <span className="text-teal font-bold">{languagesList.find(l => l.code === selectedLang)?.label}</span> (Adjust language above if needed)
+                {t('preferredLanguage')}: <span className="text-teal font-bold">{languagesList.find(l => l.code === selectedLang)?.label}</span>
               </p>
             </div>
 
@@ -331,6 +349,20 @@ export default function SymptomAnalyzer() {
           </div>
         )}
       </div>
+
+      {/* Shimmering Skeleton Loader during AI evaluation */}
+      {analyzing && (
+        <div className="premium-card p-8 border-l-4 border-teal flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden animate-pulse">
+          <div className="flex items-center space-x-5 w-full">
+            <div className="p-4 bg-navy-elevated rounded-2xl w-16 h-16 skeleton-shimmer"></div>
+            <div className="flex-1 space-y-3">
+              <div className="h-4 bg-navy-elevated rounded w-1/4 skeleton-shimmer"></div>
+              <div className="h-6 bg-navy-elevated rounded w-1/2 skeleton-shimmer"></div>
+              <div className="h-4 bg-navy-elevated rounded w-3/4 skeleton-shimmer"></div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ─── RESULTS PANEL (Animated) ─── */}
       <AnimatePresence>
@@ -368,7 +400,7 @@ export default function SymptomAnalyzer() {
                 className="teal-btn text-xs font-bold flex items-center space-x-2 whitespace-nowrap self-stretch md:self-center justify-center"
               >
                 <UserCheck size={14} />
-                <span>Find {result.specialist}s</span>
+                <span>{t('findDoctors')} {result.specialist}</span>
               </button>
             </div>
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { UserProvider } from './context/UserContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { Toaster } from 'react-hot-toast';
 
 // Layout & Protection
@@ -15,11 +16,13 @@ import ReportAnalysis from './pages/ReportAnalysis';
 import FindDoctors from './pages/FindDoctors';
 import MyRequests from './pages/MyRequests';
 import Settings from './pages/Settings';
+import HelpCenter from './pages/HelpCenter';
 
 export default function App() {
   return (
     <UserProvider>
-      <Router>
+      <LanguageProvider>
+        <Router>
         <Routes>
           {/* Public Auth Route */}
           <Route path="/auth" element={<Auth />} />
@@ -40,12 +43,14 @@ export default function App() {
             <Route path="doctors" element={<FindDoctors />} />
             <Route path="requests" element={<MyRequests />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="help" element={<HelpCenter />} />
           </Route>
 
           {/* Fallback Catch-All */}
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </Router>
+    </LanguageProvider>
 
       {/* Global Customized Toast styling */}
       <Toaster

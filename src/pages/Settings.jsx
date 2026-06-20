@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
+import { useLanguage } from '../context/LanguageContext';
 import { supabase } from '../lib/supabase';
 import api from '../lib/api';
 import {
@@ -25,6 +26,7 @@ const languagesList = [
 
 export default function Settings() {
   const { user, setUser, language, setLanguage } = useUser();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   // Profile Form States
@@ -38,7 +40,7 @@ export default function Settings() {
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
     if (!fullName.trim() || fullName.trim().length < 2) {
-      toast.error('Name must be at least 2 characters.');
+      toast.error(t('nameLengthError'));
       return;
     }
 
@@ -55,10 +57,10 @@ export default function Settings() {
         language: res.data.language,
       });
 
-      toast.success('Profile updated!');
+      toast.success(t('profileUpdated'));
     } catch (err) {
       console.error(err);
-      toast.error('Failed to update profile.');
+      toast.error(t('failedUpdateProfile'));
     } finally {
       setUpdatingProfile(false);
     }
@@ -67,10 +69,10 @@ export default function Settings() {
   const handleLanguageSelect = async (code) => {
     try {
       await setLanguage(code);
-      toast.success('Language preference updated!');
+      toast.success(t('langPrefUpdated'));
     } catch (err) {
       console.error(err);
-      toast.error('Failed to update language.');
+      toast.error(t('failedUpdateLang'));
     }
   };
 
@@ -88,7 +90,7 @@ export default function Settings() {
       // Clear localStorage and redirect regardless
       localStorage.clear();
       setUser(null);
-      toast.success('Your vAIdyam account has been deleted.');
+      toast.success(t('accountDeleted'));
       navigate('/auth');
     }
   };
@@ -99,13 +101,13 @@ export default function Settings() {
       <div className="premium-card p-6 md:p-8 space-y-5">
         <h3 className="font-display font-bold text-lg text-[#EEF2FF] flex items-center space-x-2 border-b border-[#ffffff05] pb-4">
           <User className="text-teal" size={20} />
-          <span>Profile Information</span>
+          <span>{t('profileInfo')}</span>
         </h3>
 
         <form onSubmit={handleUpdateProfile} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-[#8A9BC4] uppercase tracking-wider mb-2">
-              Email Address (Read Only)
+              {t('emailAddressReadOnly')}
             </label>
             <input
               type="text"
@@ -117,14 +119,14 @@ export default function Settings() {
 
           <div>
             <label className="block text-xs font-semibold text-[#8A9BC4] uppercase tracking-wider mb-2">
-              Full Name
+              {t('fullName')}
             </label>
             <input
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               className="w-full bg-navy border border-[#ffffff07] rounded-lg px-4 py-2.5 text-sm text-[#EEF2FF] focus:outline-none focus:border-teal transition-all"
-              placeholder="Enter your name"
+              placeholder={t('enterYourName')}
             />
           </div>
 
@@ -136,10 +138,10 @@ export default function Settings() {
             {updatingProfile ? (
               <>
                 <span className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-black border-t-transparent"></span>
-                <span>Saving...</span>
+                <span>{t('processing')}</span>
               </>
             ) : (
-              'Save Changes'
+              t('saveChanges')
             )}
           </button>
         </form>
@@ -149,7 +151,7 @@ export default function Settings() {
       <div className="premium-card p-6 md:p-8 space-y-5">
         <h3 className="font-display font-bold text-lg text-[#EEF2FF] flex items-center space-x-2 border-b border-[#ffffff05] pb-4">
           <Languages className="text-teal" size={20} />
-          <span>Language Preference</span>
+          <span>{t('languagePreference')}</span>
         </h3>
 
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -184,18 +186,18 @@ export default function Settings() {
       <div className="premium-card p-6 md:p-8 border-l-4 border-red-500/80 space-y-4">
         <h3 className="font-display font-bold text-lg text-[#EEF2FF] flex items-center space-x-2 border-b border-[#ffffff05] pb-4">
           <Trash2 className="text-red-400" size={20} />
-          <span>Account Controls</span>
+          <span>{t('accountControls')}</span>
         </h3>
 
         <p className="text-xs text-[#8A9BC4] leading-relaxed max-w-xl">
-          Deleting your account will erase your profile information, historical medical OCR scan logs, and pending consultation requests permanently. This action is irreversible.
+          {t('deleteAccountDesc')}
         </p>
 
         <button
           onClick={() => setDeleteModalOpen(true)}
           className="px-5 py-2.5 bg-transparent border border-red-500/40 hover:bg-red-500/10 text-red-400 text-xs font-bold rounded-lg transition-all"
         >
-          Delete Account
+          {t('deleteAccount')}
         </button>
       </div>
 
@@ -206,13 +208,13 @@ export default function Settings() {
         </div>
         <div className="space-y-1">
           <h4 className="font-display font-bold text-[#EEF2FF] text-sm flex items-center space-x-2">
-            <span>vAIdyam Healthcare Platform</span>
+            <span>{t('vaidyamPlatform')}</span>
             <span className="text-[10px] bg-teal/10 text-teal px-2 py-0.5 rounded-full font-bold">
               v2.0
             </span>
           </h4>
           <p className="text-xs text-[#8A9BC4] leading-relaxed">
-            FastAPI REST Server + Supabase Database + Groq Llama-3 AI Engine. Built for multilingual, high-fidelity healthcare diagnostics, OCR reading, and doctor consultation dispatching.
+            {t('vaidyamPlatformDesc')}
           </p>
         </div>
       </div>
@@ -223,11 +225,11 @@ export default function Settings() {
           <div className="premium-card bg-navy-elevated p-6 w-full max-w-md border border-[#ffffff0a] shadow-2xl relative space-y-6">
             <div className="flex items-center space-x-3 text-red-400">
               <AlertOctagon className="h-6 w-6" />
-              <h3 className="text-base font-bold font-display">Confirm Account Deletion</h3>
+              <h3 className="text-base font-bold font-display">{t('confirmAccountDeletion')}</h3>
             </div>
 
             <p className="text-xs text-[#8A9BC4] leading-relaxed">
-              Are you absolutely sure you want to delete your vAIdyam account? All of your clinical files, AI summaries, and scheduled consultation requests will be removed from our database.
+              {t('confirmDeleteAccountDesc')}
             </p>
 
             <div className="flex space-x-3">
@@ -236,14 +238,14 @@ export default function Settings() {
                 onClick={() => setDeleteModalOpen(false)}
                 className="flex-1 py-2.5 bg-navy border border-[#ffffff07] text-[#8A9BC4] rounded-lg text-xs font-bold hover:text-[#EEF2FF] transition-all"
               >
-                Cancel
+                {t('cancel')}
               </button>
               <button
                 disabled={deleteLoading}
                 onClick={handleDeleteAccount}
                 className="flex-1 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold transition-all"
               >
-                {deleteLoading ? 'Deleting...' : 'Delete Account'}
+                {deleteLoading ? t('deleting') : t('deleteAccount')}
               </button>
             </div>
           </div>
